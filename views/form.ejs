@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+</head>
+<body>
+    <h1>New Message!</h1>
+
+    <form method="post" action="/new">
+        <div>
+            <label for="author-name">Author Name:</label>
+            <input required name="messageAuthor" type="text" placeholder="Name" id="author-name">
+        </div>        
+        <div>
+            <label for="message-text">Message Text:</label>
+            <input required name="messageText" type="text" placeholder="Message" id="message-text">
+        </div>        
+
+        <button type="submit">Send</button>
+    </form>
+</body>
+</html>

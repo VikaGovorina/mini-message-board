@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+</head>
+<body>
+    <a href="/new">Send new Message!</a>
+
+    <ul>
+        <% messages.forEach((message, index) => { %>
+            <li>
+                <h1><%= message.user %></h1>
+                <h2><%= message.text %></h2>
+                <h3><%= message.added.toLocaleString() %></h3>
+                <a href="/message/<%= index %>">Open</a>
+            </li>
+        <% }) %>
+    </ul>
+
+</body>
+</html>
