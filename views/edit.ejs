@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Edit message</title>
+</head>
+<body>
+
+<h1>Edit message</h1>
+
+<form method="POST" action="/message/<%= message.id %>/edit">
+  <div>
+    <label>Name:</label>
+    <input type="text" name="messageAuthor" value="<%= message.user_name %>" required>
+  </div>
+
+  <div>
+    <label>Message:</label>
+    <textarea name="messageText" required><%= message.text %></textarea>
+  </div>
+
+  <div>
+    <label>Password:</label>
+    <input type="password" name="password" required>
+  </div>
+
+  <button type="submit">Save</button>
+</form>
+
+<a href="/">Cancel</a>
+
+</body>
+</html>

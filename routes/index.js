@@ -64,12 +64,7 @@ router.post(
     }
 );
 
-// router.get("/message/:id", (req, res) => {
-//     const message = messages[req.params.id];
-
-//     res.render("message", {message});
-// });
-router.get("/messages/:id", async (req, res) => {
+router.get("/message/:id", async (req, res) => {
     const message = await db.getMessageById(req.params.id);
 
     if (!message) {
@@ -78,5 +73,43 @@ router.get("/messages/:id", async (req, res) => {
 
     res.render("message", { message });
 });
+
+router.post("/message/:id/delete", async (req, res) => {
+    const { password } = req.body;
+
+    if (password !== process.env.ADMIN_PASSWORD) {
+        return res.status(403).send("Wrong password!");
+    }
+
+    await db.deleteMessage(req.params.id);
+    res.redirect("/");
+});
+
+router.get("/message/:id/edit", async (req, res) => {
+    const message = await db.getMessageById(req.params.id);
+
+    if (!message) {
+        return res.status(404).send("Message not found");
+    }
+
+    res.render("edit", { message });
+});
+
+router.post("/message/:id/edit", async (req, res) => {
+  const { messageAuthor, messageText, password } = req.body;
+
+  if (password !== process.env.ADMIN_PASSWORD) {
+    return res.status(403).send("Wrong password");
+  }
+
+  await db.editMessage(
+    req.params.id,
+    messageAuthor,
+    messageText
+  );
+
+  res.redirect(`/message/${req.params.id}`);
+});
+
 
 module.exports = router;

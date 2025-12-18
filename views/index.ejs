@@ -9,12 +9,18 @@
     <a href="/new">Send new Message!</a>
 
     <ul>
-        <% messages.forEach((message, index) => { %>
+        <% messages.forEach(message => { %>
             <li>
                 <h1><%= message.user_name %></h1>
                 <h2><%= message.text %></h2>
                 <h3><%= message.added.toLocaleString() %></h3>
-                <a href="/message/<%= index %>">Open</a>
+                <a href="/message/<%= message.id %>">Open</a>
+                <a href="/message/<%= message.id %>/edit">Edit</a>
+
+                <form action="/message/<%= message.id %>/delete" method="POST" style="display:inline;">
+                    <input type="password" name="password" placeholder="Password to delete message" required style="width: 180px;">
+                    <button type="submit">Delete</button>
+                </form>
             </li>
         <% }) %>
     </ul>
