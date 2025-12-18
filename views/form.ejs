@@ -8,6 +8,14 @@
 <body>
     <h1>New Message!</h1>
 
+    <% if (typeof errors !== "undefined") {%>
+        <ul>
+            <% errors.forEach(error => { %>
+                <li style="color: red;"><%= error.msg %></li>
+            <% }) %>
+        </ul>
+    <% } %>
+
     <form method="post" action="/new">
         <div>
             <label for="author-name">Author Name:</label>

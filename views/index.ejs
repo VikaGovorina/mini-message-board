@@ -11,7 +11,7 @@
     <ul>
         <% messages.forEach((message, index) => { %>
             <li>
-                <h1><%= message.user %></h1>
+                <h1><%= message.user_name %></h1>
                 <h2><%= message.text %></h2>
                 <h3><%= message.added.toLocaleString() %></h3>
                 <a href="/message/<%= index %>">Open</a>

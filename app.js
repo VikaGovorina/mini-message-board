@@ -1,6 +1,7 @@
 const path = require('node:path');
 const express = require("express");
 const { error } = require('node:console');
+require("dotenv").config();
 
 const indexRouter = require("./routes/index");
 const app = express();
