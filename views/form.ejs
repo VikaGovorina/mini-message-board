@@ -17,13 +17,13 @@
     <% } %>
 
     <form method="post" action="/new">
-        <div>
+        <!-- <div>
             <label for="author-name">Author Name:</label>
             <input required name="messageAuthor" type="text" placeholder="Name" id="author-name">
-        </div>        
+        </div>         -->
         <div>
             <label for="message-text">Message Text:</label>
-            <input required name="messageText" type="text" placeholder="Message" id="message-text">
+            <textarea required name="messageText" type="text" placeholder="Message" id="message-text"></textarea>
         </div>        
 
         <button type="submit">Send</button>

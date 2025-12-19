@@ -2,47 +2,22 @@ const express = require("express");
 const router = express.Router();
 const { body, validationResult } = require("express-validator");
 const db = require("../db/queries");
-
-// const messages = [
-//   {
-//     text: "Hi there!",
-//     user: "Amando",
-//     added: new Date()
-//   },
-//   {
-//     text: "Hello World!",
-//     user: "Charles",
-//     added: new Date()
-//   }
-// ];
+const bcrypt = require("bcrypt");
+const passport = require("passport");
+const { isAuth, isAdmin } = require("../middleware/auth");
 
 router.get("/", async (req, res) => {
     const messages = await db.getAllMessages();
-    res.render("index", {title: "Mini Messageboard", messages: messages});
+    res.render("index", {title: "Mini Messageboard", messages: messages, user: req.user});
 });
 
 router.get("/new", (req, res) => {
     res.render("form", {title: "New Message"});
 });
 
-// router.post("/new", (req, res) => {
-//     const { messageAuthor, messageText } = req.body;
-
-//     messages.push({
-//         text: messageText,
-//         user: messageAuthor,
-//         added: new Date()
-//     });
-
-//     res.redirect("/");
-// });
 router.post(
     "/new",
     [
-        body("messageAuthor")
-            .trim()
-            .isLength({min: 1, max: 50})
-            .withMessage("Author name must be between 1 and 50 characters"),
         body("messageText")
             .trim()
             .isLength({min: 1, max: 500})
@@ -58,8 +33,8 @@ router.post(
             });
         }
 
-        const { messageAuthor, messageText } = req.body;
-        await db.insertMessage(messageAuthor, messageText);
+        const { messageText } = req.body;
+        await db.insertMessage(req.user.id, messageText);
         res.redirect("/");  
     }
 );
@@ -74,13 +49,11 @@ router.get("/message/:id", async (req, res) => {
     res.render("message", { message });
 });
 
-router.post("/message/:id/delete", async (req, res) => {
-    const { password } = req.body;
-
-    if (password !== process.env.ADMIN_PASSWORD) {
-        return res.status(403).send("Wrong password!");
-    }
-
+router.post("/message/:id/delete", isAuth, isAdmin, async (req, res) => {
+    // const { password } = req.body;
+    // if (password !== process.env.ADMIN_PASSWORD) {
+    //     return res.status(403).send("Wrong password!");
+    // }
     await db.deleteMessage(req.params.id);
     res.redirect("/");
 });
@@ -111,5 +84,57 @@ router.post("/message/:id/edit", async (req, res) => {
   res.redirect(`/message/${req.params.id}`);
 });
 
+router.get("/register", (req, res) => {
+    res.render("register", { errors: []});
+});
+
+router.post(
+    "/register", 
+    [
+        body("username").trim().isLength({ min: 3 }),
+        body("password").isLength({ min: 6 }),
+        body("confirmPassword").custom((value, { req }) => {
+            if (value != req.body.password) {
+                throw new Error("Passwords don't match");
+            }
+            return true;    
+        })
+    ],
+    async (req, res) => {
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.render("register", { errors: errors.array() });
+        }
+
+        const hash = await bcrypt.hash(req.body.password, 10);
+
+        // await pool.query(
+        //     "INSERT INTO users (username, password_hash) VALUES ($1, $2)",
+        //     [req.body.username, hash]  
+        // );
+        await db.registerUser(req.body.username, hash);
+
+        res.redirect("/login");
+    }
+);
+
+router.get("/login", (req, res) => {
+    res.render("login");
+});
+
+router.post(
+    "/login",
+    passport.authenticate("local", {
+        successRedirect: "/",
+        failureRedirect: "/login"
+    })
+);
+
+router.post("/logout", (req, res) => {
+    req.logout(() => {
+        res.redirect("/");
+    });
+});
 
 module.exports = router;

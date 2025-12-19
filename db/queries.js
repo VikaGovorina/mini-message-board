@@ -36,10 +36,18 @@ async function editMessage(id, author, text) {
     );
 }
 
+async function registerUser(name, hash) {
+    await pool.query(
+        "INSERT INTO users (username, password_hash) VALUES ($1, $2)",
+        [name, hash]  
+    );
+}
+
 module.exports = {
     getAllMessages,
     getMessageById,
     insertMessage,
     deleteMessage,
     editMessage,
+    registerUser,
 };
